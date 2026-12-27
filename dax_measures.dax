@@ -1,0 +1,105 @@
+-- DAX measures and calculated columns exported from the .pbix
+
+-- Folder: Base Measures
+[On time %] = DIVIDE([Delivered on time]-[Late orders],[Delivered on time])
+
+-- Folder: Base Measures
+[Revenue] = SUM('public bi_fact_sales'[price])
+
+-- Folder: Base Measures
+[order] = DISTINCTCOUNT('public bi_fact_sales'[order_id])
+
+-- Folder: Base Measures
+[Late orders] = CALCULATE([order],'public bi_fact_sales'[order_status] ="delivered",'public bi_fact_sales'[is_late] = 1)
+
+-- Folder: Base Measures
+[Items Sold] = COUNTROWS('public bi_fact_sales')
+
+-- Folder: Base Measures
+[Item Price] = DIVIDE([Items Sold],[order])
+
+-- Folder: Base Measures
+[GMV] = [Revenue] + [Freight]
+
+-- Folder: Base Measures
+[Freight] = SUM('public bi_fact_sales'[freight_value])
+
+-- Folder: Base Measures
+[Delivered on time] = CALCULATE([order],'public bi_fact_sales'[order_status] = "delivered")
+
+-- Folder: Base Measures
+[customer] = DISTINCTCOUNT('public bi_fact_sales'[customer_id])
+
+-- Folder: Base Measures
+[Avg Rating] = AVERAGE('public bi_fact_sales'[review_score])
+
+-- Folder: Base Measures
+[Average order value] = DIVIDE([Revenue],[order])
+
+-- Folder: Time Measures
+[Revenue YTD] = TOTALYTD([Revenue],Dim_Date[Date])
+
+-- Folder: Time Measures
+[Revenue Ly] = CALCULATE([Revenue],SAMEPERIODLASTYEAR(Dim_Date[Date]))
+
+-- Folder: Time Measures
+[YOY%] = DIVIDE([Revenue]-[Revenue Ly],[Revenue Ly])
+
+-- Folder: Time Measures
+[Rolling 30 Day Revenue] = CALCULATE([Revenue],DATESINPERIOD(Dim_Date[Date],MAX(Dim_Date[Date]),-30,DAY))
+
+-- Folder: Review %
+[Positive Review %] = DIVIDE(CALCULATE(COUNTROWS('public bi_fact_sales'),'public bi_fact_sales'[review_score]>=4),CALCULATE(COUNTROWS('public bi_fact_sales'),NOT ISBLANK('public bi_fact_sales'[review_score])))
+
+-- Folder: Review %
+[Negative Review %] = DIVIDE(CALCULATE(COUNTROWS('public bi_fact_sales'),'public bi_fact_sales'[review_score]<=2),CALCULATE(COUNTROWS('public bi_fact_sales'),NOT ISBLANK('public bi_fact_sales'[review_score])))
+
+-- Folder: Payment Measures
+[Payment value] = SUM('public bi_fact_sales'[payment_value])
+
+-- Folder: Payment Measures
+[Average installments] = AVERAGE('public bi_fact_sales'[payment_installments])
+
+-- Folder: Seller
+[late %] = DIVIDE([Late orders],[Delivered on time])
+
+-- Folder: Seller
+[Average Delivery Day] = AVERAGE('public bi_fact_sales'[delivery_days])
+
+-- Folder: General
+[Seller] = DISTINCTCOUNT('public bi_fact_sales'[seller_id])
+
+-- Folder: General
+[Revenue per seller] = DIVIDE([Revenue],[Seller])
+
+-- Folder: General
+[Drill Title] = COALESCE( SELECTEDVALUE('public bi_fact_sales'[category]), "All" )
+
+-- Calculated table
+Dim_Date = CALENDAR(MIN('public bi_fact_sales'[purchase_date]),MAX('public bi_fact_sales'[purchase_date]))
+
+'Dim_Date'[Year] = YEAR(Dim_Date[Date])
+
+'Dim_Date'[Month] = FORMAT(Dim_Date[Date],"MMMM")
+
+'Dim_Date'[Day] = FORMAT(Dim_Date[Date],"DDDD")
+
+'Dim_Date'[Month no.] = MONTH(Dim_Date[Date])
+
+'Dim_Date'[Year-Month] = FORMAT(Dim_Date[Date],"YYYY-MMM")
+
+'Dim_Date'[Quater] = "Q" & QUARTER(Dim_Date[Date])
+
+'Dim_Date'[Day no.] = DAY(Dim_Date[Date])
+
+'Dim_Date'[Weekday no.] = WEEKDAY(Dim_Date[Date],2)
+
+'Dim_Date'[Month Start] = DATE(Dim_Date[Year],Dim_Date[Month no.],1)
+
+'public bi_fact_sales'[Review Bucket] = SWITCH(
+    TRUE(),
+    ISBLANK('public bi_fact_sales'[review_score]), "No Review",
+   'public bi_fact_sales'[review_score] >= 4, "Positive (4-5)",
+    'public bi_fact_sales'[review_score] = 3, "Neutral (3)",
+    "Negative (1-2)"
+)
