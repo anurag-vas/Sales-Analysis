@@ -2,7 +2,7 @@
 
 End-to-end analysis of the Brazilian Olist marketplace (2016–2018): data modelled in PostgreSQL, one fact table, and a Power BI report connected with **DirectQuery**.
 
-![Executive overview](screenshots/01_executive_overview.png)
+![Executive overview](/Dashboard/Overview%20Executive%20Dashboard.png)
 
 ## Business problem
 A marketplace sells through thousands of sellers across Brazil. Management needs to know where sales come from, how reliably orders arrive, how customers pay, and what drives poor reviews.
@@ -49,7 +49,7 @@ The recommendations are suggestions drawn from the patterns above; they have not
 ```
 ├── README.md
 ├── sql/            01 tables · 02 load · 03 indexes · 04 fact table · 05 checks
-├── powerbi/        .pbix report and DAX measures
+├── powerbi/        .pbix report 
 └── screenshots/    dashboard pages
 ```
 
