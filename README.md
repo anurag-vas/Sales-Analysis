@@ -17,7 +17,7 @@ flowchart LR
 ```
 - **Grain:** one row per order item in `bi_fact_sales`.
 - **Date table:** `Dim_Date` (DAX) related to `purchase_date`.
-- **Measures:** revenue, orders, AOV, on-time %, late %, rating, YTD, YoY, rolling 30 days ([full list](/dax_measures.dax).
+- **Measures:** revenue, orders, AOV, on-time %, late %, rating, YTD, YoY, rolling 30 days ([full list](/dax_measures.dax)).
 
 ## Business questions and solutions
 
